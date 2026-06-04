@@ -1,0 +1,76 @@
+openapi: 3.1.0
+info:
+  title: Token & Telemetry Service
+  version: 1.0.0
+  description: Unified per-tenant token pool; products debit via usage + telemetry.
+paths:
+  /v1/pools/{pool_id}/authorize:
+    post:
+      summary: Check balance for estimated tokens
+      parameters:
+        - name: pool_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id, operation, estimated_tokens]
+              properties:
+                product_id:
+                  type: string
+                  enum: [sec-agent, search-gateway, vault-api, li-mail]
+                operation:
+                  type: string
+                estimated_tokens:
+                  type: integer
+      responses:
+        "200":
+          description: Authorized
+        "402":
+          description: Insufficient balance
+  /v1/pools/{pool_id}/balance:
+    get:
+      summary: Current pool balance
+      parameters:
+        - name: pool_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Balance
+  /v1/usage:
+    post:
+      summary: Record usage and debit pool (idempotent)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pool_id, product_id, operation, idempotency_key]
+              properties:
+                pool_id:
+                  type: string
+                  format: uuid
+                product_id:
+                  type: string
+                operation:
+                  type: string
+                tokens:
+                  type: integer
+                idempotency_key:
+                  type: string
+                metadata:
+                  type: object
+      responses:
+        "200":
+          description: Debited or duplicate

@@ -1,0 +1,29 @@
+{
+  "name": "@li-langverse/token-telemetry-service",
+  "version": "0.1.0",
+  "description": "Token and Telemetry Service — unified per-tenant AI token pool",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "bin": {
+    "tts": "./dist/cli/serve.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/cli/serve.js",
+    "test": "npm run build && node --test dist/**/*.test.js",
+    "test:unit": "npm run build && node --test dist/cost.test.js dist/pool.test.js",
+    "test:integration": "npm run build && node --test dist/integration.test.js",
+    "test:e2e": "npm run build && node --test dist/e2e-smoke.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "pg": "^8.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/pg": "^8.20.0",
+    "typescript": "^5.7.0"
+  }
+}
