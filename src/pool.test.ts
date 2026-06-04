@@ -1,10 +1,19 @@
-import { describe, it } from "node:test";
+import { describe, it, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { MemoryTokenStore } from "./memory-store.js";
+import { cleanupTestLidb, createTestLidbStore } from "./test-fixtures.js";
+import type { LidbTokenStore } from "./lidb-store.js";
 
-describe("pool debit idempotency", () => {
+describe("pool debit idempotency (lidb)", () => {
+  let store: LidbTokenStore;
+  let dataDir: string;
+
+  beforeEach(() => {
+    ({ store, dataDir } = createTestLidbStore());
+  });
+
+  afterEach(() => cleanupTestLidb(dataDir));
+
   it("debits once for duplicate idempotency_key", async () => {
-    const store = new MemoryTokenStore();
     const pool = await store.ensurePool("tenant-a", 1000);
     const key = "idem-001";
 
@@ -34,7 +43,6 @@ describe("pool debit idempotency", () => {
   });
 
   it("authorize rejects when balance too low", async () => {
-    const store = new MemoryTokenStore();
     const pool = await store.ensurePool("tenant-b", 10);
     const auth = await store.authorize({
       poolId: pool.poolId,

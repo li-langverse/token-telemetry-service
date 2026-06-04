@@ -1,19 +1,41 @@
-import pg from "pg";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { LidbClient, defaultDataDir } from "../lidb-client.js";
+import { LidbTokenStore } from "../lidb-store.js";
 import { MemoryTokenStore } from "../memory-store.js";
-import { PgTokenStore } from "../pg-store.js";
 import { startTtsServer } from "../server.js";
+import type { TokenStore } from "../store.js";
 
-const dbUrl = process.env.DATABASE_URL;
-const store = dbUrl
-  ? new PgTokenStore(new pg.Pool({ connectionString: dbUrl }))
-  : new MemoryTokenStore();
+export function createStoreFromEnv(): TokenStore {
+  const forceMemory = process.env.TTS_MEMORY === "1";
+  if (forceMemory) {
+    return new MemoryTokenStore();
+  }
 
-if (!dbUrl) {
-  console.warn(
-    "[tts] DATABASE_URL unset — using in-memory store (dev/test only)"
-  );
+  const dataDir =
+    process.env.LIDB_DATA_DIR ??
+    (process.env.NODE_ENV === "test"
+      ? mkdtempSync(join(tmpdir(), "tts-lidb-"))
+      : defaultDataDir());
+
+  const client = new LidbClient({
+    dataDir,
+    forceCompat:
+      process.env.LIDB_FORCE_COMPAT === "1" || process.env.NODE_ENV === "test",
+  });
+
+  try {
+    return new LidbTokenStore(client);
+  } catch (e) {
+    console.warn(
+      `[tts] lidb unavailable (${e instanceof Error ? e.message : e}) — falling back to memory`
+    );
+    return new MemoryTokenStore();
+  }
 }
 
+const store = createStoreFromEnv();
 const port = Number(process.env.TTS_PORT ?? 8090);
 await startTtsServer({ store, port });
-console.log(`[tts] listening on :${port}`);
+console.log(`[tts] listening on :${port} (lidb primary store)`);

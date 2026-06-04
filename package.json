@@ -1,29 +1,55 @@
 {
+
   "name": "@li-langverse/token-telemetry-service",
-  "version": "0.1.0",
-  "description": "Token and Telemetry Service — unified per-tenant AI token pool",
+
+  "version": "0.2.0",
+
+  "description": "Token and Telemetry Service — unified per-tenant AI token pool (lidb primary)",
+
   "type": "module",
+
   "license": "GPL-3.0-or-later",
+
   "bin": {
+
     "tts": "./dist/cli/serve.js"
+
   },
+
   "scripts": {
+
     "build": "tsc -p tsconfig.json",
+
     "start": "node dist/cli/serve.js",
-    "test": "npm run build && node --test dist/**/*.test.js",
-    "test:unit": "npm run build && node --test dist/cost.test.js dist/pool.test.js",
+
+    "test": "npm run build && node --test dist/**/*.test.js dist/stories/**/*.test.js",
+
+    "test:unit": "npm run build && node --test dist/cost.test.js dist/pool.test.js dist/redact.test.js dist/lidb-client.test.js",
+
     "test:integration": "npm run build && node --test dist/integration.test.js",
-    "test:e2e": "npm run build && node --test dist/e2e-smoke.test.js"
+
+    "test:e2e": "npm run build && node --test dist/e2e-smoke.test.js dist/stories/**/*.test.js",
+
+    "test:coverage": "npm run build && c8 --check-coverage --lines 90 --branches 70 --functions 88 --reporter=text --include='dist/**/*.js' --exclude='dist/**/*.test.js' --exclude='dist/stories/**' --exclude='dist/cli/serve.js' node --test dist/**/*.test.js dist/stories/**/*.test.js"
+
   },
+
   "engines": {
+
     "node": ">=22"
+
   },
-  "dependencies": {
-    "pg": "^8.21.0"
-  },
+
   "devDependencies": {
+
     "@types/node": "^22.10.0",
-    "@types/pg": "^8.20.0",
+
+    "c8": "^10.1.3",
+
     "typescript": "^5.7.0"
+
   }
+
 }
+
+
