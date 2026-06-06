@@ -9,6 +9,9 @@ const OPERATION_COST: Record<string, number> = {
   vault_write: 5,
   mail_summarize: 50,
   mail_send: 20,
+  receipt_parse: 120,
+  chat_turn: 80,
+  law_rag_query: 15,
   default: 1,
 };
 
@@ -17,6 +20,7 @@ const PRODUCT_MULTIPLIER: Record<string, number> = {
   "search-gateway": 1,
   "vault-api": 0.5,
   "li-mail": 1,
+  "li-books": 1,
 };
 
 export function computeCostTokens(

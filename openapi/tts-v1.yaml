@@ -24,7 +24,7 @@ paths:
               properties:
                 product_id:
                   type: string
-                  enum: [sec-agent, search-gateway, vault-api, li-mail]
+                  enum: [sec-agent, search-gateway, vault-api, li-mail, li-books]
                 operation:
                   type: string
                 estimated_tokens:

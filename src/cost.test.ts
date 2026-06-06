@@ -15,6 +15,12 @@ describe("computeCostTokens", () => {
     assert.equal(computeCostTokens("vault-api", "vault_read", 1), 1);
   });
 
+  it("costs li-books operations", () => {
+    assert.equal(computeCostTokens("li-books", "receipt_parse", 1), 120);
+    assert.equal(computeCostTokens("li-books", "chat_turn", 1), 80);
+    assert.equal(computeCostTokens("li-books", "law_rag_query", 1), 15);
+  });
+
   it("defaults unknown operations to 1", () => {
     assert.equal(computeCostTokens("li-mail", "unknown_op", 1), 1);
   });
